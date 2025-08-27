@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Gender & Age Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .system-status {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #28a745;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .status-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .status-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+        }
+
+        .status-online {
+            background: #28a745;
+        }
+
+        .status-offline {
+            background: #dc3545;
+        }
+
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .upload-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            border: 2px dashed #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .upload-card:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .upload-card h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .upload-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: #e8f5e8;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results h3 {
+            color: #155724;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .api-info {
+            background: #e3f2fd;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .api-info h3 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+
+        .api-endpoints {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .endpoint {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .endpoint-method {
+            font-weight: bold;
+            color: #1976d2;
+            margin-right: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .upload-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .api-endpoints {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Gender & Age Prediction</h1>
+            <p>Advanced deep learning system for demographic analysis</p>
+        </div>
+
+        <div class="main-content">
+            <div class="system-status">
+                <h2>🔍 System Status</h2>
+                <div class="status-grid">
+                    <div class="status-card">
+                        <div class="status-indicator status-online" id="api-status"></div>
+                        <h4>API Server</h4>
+                        <p id="api-status-text">Checking...</p>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-indicator" id="visual-status"></div>
+                        <h4>Visual Model</h4>
+                        <p id="visual-status-text">Checking...</p>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-indicator" id="audio-status"></div>
+                        <h4>Audio Model</h4>
+                        <p id="audio-status-text">Checking...</p>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-indicator status-online" id="system-status"></div>
+                        <h4>System Health</h4>
+                        <p id="system-status-text">Online</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-section">
+                <div class="upload-card">
+                    <h3>📷 Visual Analysis</h3>
+                    <p>Upload an image for gender and age prediction</p>
+                    <div class="upload-area" onclick="document.getElementById('image-upload').click()">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📸</div>
+                        <p>Click to select an image</p>
+                        <small>Supported: JPG, PNG, BMP</small>
+                        <input type="file" id="image-upload" accept="image/*">
+                    </div>
+                    <button class="upload-btn" onclick="uploadImage()" disabled>Predict from Image</button>
+                    <div class="loading" id="image-loading">
+                        <div class="spinner"></div>
+                        <p>Processing image...</p>
+                    </div>
+                    <div class="error" id="image-error"></div>
+                </div>
+
+                <div class="upload-card">
+                    <h3>🎵 Audio Analysis</h3>
+                    <p>Upload an audio file for voice-based prediction</p>
+                    <div class="upload-area" onclick="document.getElementById('audio-upload').click()">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🎤</div>
+                        <p>Click to select an audio file</p>
+                        <small>Supported: WAV, MP3, FLAC</small>
+                        <input type="file" id="audio-upload" accept="audio/*">
+                    </div>
+                    <button class="upload-btn" onclick="uploadAudio()" disabled>Predict from Audio</button>
+                    <div class="loading" id="audio-loading">
+                        <div class="spinner"></div>
+                        <p>Processing audio...</p>
+                    </div>
+                    <div class="error" id="audio-error"></div>
+                </div>
+            </div>
+
+            <div class="results" id="results">
+                <h3>📊 Prediction Results</h3>
+                <div id="results-content"></div>
+            </div>
+
+            <div class="api-info">
+                <h3>🔗 API Endpoints</h3>
+                <p>Available REST API endpoints for integration:</p>
+                <div class="api-endpoints">
+                    <div class="endpoint">
+                        <span class="endpoint-method">GET</span>
+                        <code>/health</code> - System health check
+                    </div>
+                    <div class="endpoint">
+                        <span class="endpoint-method">GET</span>
+                        <code>/models/info</code> - Model status
+                    </div>
+                    <div class="endpoint">
+                        <span class="endpoint-method">POST</span>
+                        <code>/predict/visual</code> - Image prediction
+                    </div>
+                    <div class="endpoint">
+                        <span class="endpoint-method">POST</span>
+                        <code>/predict/audio</code> - Audio prediction
+                    </div>
+                    <div class="endpoint">
+                        <span class="endpoint-method">GET</span>
+                        <code>/docs</code> - Interactive API documentation
+                    </div>
+                </div>
+                <p style="margin-top: 15px;">
+                    <strong>Base URL:</strong> <code>http://localhost:8000</code><br>
+                    <strong>Documentation:</strong> <a href="/docs" target="_blank">Interactive API Docs</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check system status on load
+        window.addEventListener('load', checkSystemStatus);
+
+        async function checkSystemStatus() {
+            try {
+                // Check API health
+                const healthResponse = await fetch('/health');
+                const healthData = await healthResponse.json();
+                
+                document.getElementById('api-status-text').textContent = healthData.status;
+                document.getElementById('api-status').className = 'status-indicator status-online';
+                
+                // Check model status
+                const modelsResponse = await fetch('/models/info');
+                const modelsData = await modelsResponse.json();
+                
+                // Visual model status
+                const visualLoaded = modelsData.visual.loaded;
+                document.getElementById('visual-status').className = 
+                    'status-indicator ' + (visualLoaded ? 'status-online' : 'status-offline');
+                document.getElementById('visual-status-text').textContent = 
+                    visualLoaded ? 'Loaded' : 'Not loaded';
+                
+                // Audio model status
+                const audioLoaded = modelsData.audio.loaded;
+                document.getElementById('audio-status').className = 
+                    'status-indicator ' + (audioLoaded ? 'status-online' : 'status-offline');
+                document.getElementById('audio-status-text').textContent = 
+                    audioLoaded ? 'Loaded' : 'Not loaded';
+                
+                // Enable upload buttons if models are loaded
+                if (visualLoaded) {
+                    document.querySelector('.upload-card:first-child .upload-btn').disabled = false;
+                }
+                if (audioLoaded) {
+                    document.querySelector('.upload-card:last-child .upload-btn').disabled = false;
+                }
+                
+            } catch (error) {
+                console.error('Error checking system status:', error);
+                document.getElementById('api-status').className = 'status-indicator status-offline';
+                document.getElementById('api-status-text').textContent = 'Offline';
+            }
+        }
+
+        // File upload handlers
+        document.getElementById('image-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.querySelector('.upload-card:first-child .upload-btn').disabled = false;
+                document.querySelector('.upload-card:first-child .upload-area p').textContent = file.name;
+            }
+        });
+
+        document.getElementById('audio-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.querySelector('.upload-card:last-child .upload-btn').disabled = false;
+                document.querySelector('.upload-card:last-child .upload-area p').textContent = file.name;
+            }
+        });
+
+        async function uploadImage() {
+            const fileInput = document.getElementById('image-upload');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showError('image-error', 'Please select an image file first.');
+                return;
+            }
+
+            showLoading('image-loading', true);
+            hideError('image-error');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/predict/visual', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showResults(result, 'Image');
+                } else {
+                    showError('image-error', result.error || 'Prediction failed');
+                }
+            } catch (error) {
+                showError('image-error', 'Network error: ' + error.message);
+            } finally {
+                showLoading('image-loading', false);
+            }
+        }
+
+        async function uploadAudio() {
+            const fileInput = document.getElementById('audio-upload');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showError('audio-error', 'Please select an audio file first.');
+                return;
+            }
+
+            showLoading('audio-loading', true);
+            hideError('audio-error');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/predict/audio', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showResults(result, 'Audio');
+                } else {
+                    showError('audio-error', result.error || 'Prediction failed');
+                }
+            } catch (error) {
+                showError('audio-error', 'Network error: ' + error.message);
+            } finally {
+                showLoading('audio-loading', false);
+            }
+        }
+
+        function showResults(result, type) {
+            const resultsDiv = document.getElementById('results');
+            const contentDiv = document.getElementById('results-content');
+            
+            const genderLabel = result.gender.label;
+            const genderConfidence = (result.gender.confidence * 100).toFixed(1);
+            const ageEstimate = Math.round(result.age.prediction);
+            const inferenceTime = (result.inference_time * 1000).toFixed(0);
+
+            contentDiv.innerHTML = `
+                <div class="result-item">
+                    <strong>Input Type:</strong>
+                    <span>${type}</span>
+                </div>
+                <div class="result-item">
+                    <strong>Predicted Gender:</strong>
+                    <span>${genderLabel} (${genderConfidence}% confidence)</span>
+                </div>
+                <div class="result-item">
+                    <strong>Estimated Age:</strong>
+                    <span>${ageEstimate} years</span>
+                </div>
+                <div class="result-item">
+                    <strong>Processing Time:</strong>
+                    <span>${inferenceTime} ms</span>
+                </div>
+            `;
+            
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showLoading(elementId, show) {
+            document.getElementById(elementId).style.display = show ? 'block' : 'none';
+        }
+
+        function showError(elementId, message) {
+            const errorDiv = document.getElementById(elementId);
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+    </script>
+</body>
+</html>

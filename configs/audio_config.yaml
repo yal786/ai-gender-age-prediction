@@ -1,0 +1,97 @@
+# Audio Model Configuration for Gender Prediction and Age Estimation
+
+# Model Architecture
+model:
+  name: "audio_gender_age_cnn"
+  architecture: "conv1d"  # Options: conv1d, lstm, transformer
+  input_features: 128  # Number of mel-frequency features
+  sequence_length: 128  # Time steps
+  num_classes:
+    gender: 2  # Male, Female
+    age: 1     # Regression output
+  dropout_rate: 0.3
+  
+  # CNN layers configuration
+  conv_layers:
+    - filters: 64
+      kernel_size: 3
+      activation: "relu"
+    - filters: 128
+      kernel_size: 3
+      activation: "relu"
+    - filters: 256
+      kernel_size: 3
+      activation: "relu"
+      
+  # Dense layers
+  dense_layers:
+    - units: 512
+      activation: "relu"
+    - units: 256
+      activation: "relu"
+
+# Audio Processing Configuration
+audio:
+  sample_rate: 22050
+  duration: 3.0  # seconds
+  n_mels: 128
+  n_fft: 2048
+  hop_length: 512
+  
+  # Audio augmentation
+  augmentation:
+    noise_factor: 0.005
+    time_stretch: [0.8, 1.2]
+    pitch_shift: [-2, 2]  # semitones
+    
+# Data Configuration
+data:
+  batch_size: 64
+  num_workers: 4
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  
+  # Data paths
+  train_path: "data/audio/train"
+  val_path: "data/audio/val"
+  test_path: "data/audio/test"
+  
+# Training Configuration
+training:
+  epochs: 80
+  learning_rate: 0.0005
+  optimizer: "adam"
+  scheduler: "step"
+  step_size: 20
+  gamma: 0.5
+  
+  early_stopping:
+    patience: 15
+    min_delta: 0.001
+    
+  # Loss functions
+  loss:
+    gender: "binary_crossentropy"
+    age: "mae"  # Mean Absolute Error
+    
+  # Loss weights
+  loss_weights:
+    gender: 1.0
+    age: 0.3
+    
+# Validation and Metrics
+metrics:
+  gender: ["accuracy", "precision", "recall", "f1"]
+  age: ["mae", "mse", "r2"]
+  
+# Model Saving
+checkpoint:
+  save_best_only: true
+  monitor: "val_loss"
+  mode: "min"
+  save_path: "models/audio/"
+  
+# Hardware Configuration
+device: "cuda"  # Options: cuda, cpu, mps
+mixed_precision: true

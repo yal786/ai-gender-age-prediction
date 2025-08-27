@@ -1,0 +1,18 @@
+api:
+  allowed_audio_types:
+  - audio/wav
+  - audio/mpeg
+  - audio/flac
+  allowed_image_types:
+  - image/jpeg
+  - image/png
+  - image/bmp
+  max_file_size: 10485760
+audio:
+  config_path: configs/audio_config.yaml
+  enabled: true
+  model_path: models/audio/best_model.pth
+visual:
+  config_path: configs/visual_config.yaml
+  enabled: true
+  model_path: models/visual/best_model.pth
